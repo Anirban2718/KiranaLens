@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiranaFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>KiranaFlow</h1>
+            <p class="subtitle">Image and location-based cash flow underwriting for kirana stores</p>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Form Section -->
+            <section class="form-section" id="formSection">
+                <div class="form-container">
+                    <h2>Store Analysis Form</h2>
+                    <form id="analysisForm" enctype="multipart/form-data">
+                        <!-- Store Information -->
+                        <fieldset>
+                            <legend>Store Information</legend>
+                            
+                            <div class="form-group">
+                                <label for="storeName">Store Name (Optional)</label>
+                                <input type="text" id="storeName" name="storeName" placeholder="Enter store name">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="latitude">Latitude *</label>
+                                    <input type="number" id="latitude" name="latitude" step="0.0001" 
+                                           placeholder="e.g., 28.7041" required>
+                                    <small>Use GPS or Google Maps</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="longitude">Longitude *</label>
+                                    <input type="number" id="longitude" name="longitude" step="0.0001"
+                                           placeholder="e.g., 77.1025" required>
+                                    <small>Use GPS or Google Maps</small>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-secondary" id="useCurrentLocation">
+                                Use Current Location
+                            </button>
+                        </fieldset>
+
+                        <!-- Image Upload -->
+                        <fieldset>
+                            <legend>Store Images (3-4 Required) *</legend>
+                            
+                            <div class="camera-controls">
+                                <button type="button" class="btn btn-secondary btn-small" id="cameraBtn">
+                                    Open Camera
+                                </button>
+                                <span class="camera-hint">or</span>
+                            </div>
+                            
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-icon" aria-hidden="true">+</div>
+                                <h3>Drag & Drop Images Here</h3>
+                                <p>or click to select files</p>
+                                <p class="upload-hint">Upload 3-4 clear photos of store shelves (JPEG, PNG, WebP)</p>
+                            </div>
+
+                            <input type="file" id="imageInput" name="images" multiple accept="image/*" 
+                                   style="display: none;">
+                            <input type="file" id="cameraInput" name="camera" accept="image/*" capture="environment"
+                                   style="display: none;">
+
+                            <div id="imagePreviewContainer" class="image-preview-container">
+                                <!-- Image previews will be added here -->
+                            </div>
+                        </fieldset>
+
+                        <!-- Submit Button -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                Analyze Store
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                Clear Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loader"></div>
+                <h2>Analyzing Store Data...</h2>
+                <p id="loadingMessage">Processing images and location intelligence</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-container">
+                    <!-- Header -->
+                    <div class="results-header">
+                        <h2>Analysis Results</h2>
+                        <button class="btn btn-secondary" onclick="location.reload()">New Analysis</button>
+                    </div>
+
+                    <!-- Recommendation Banner -->
+                    <div class="recommendation-banner" id="recommendationBanner">
+                        <!-- Will be populated -->
+                    </div>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Daily Sales Range</div>
+                            <div class="metric-value" id="dailySales">INR 0 - INR 0</div>
+                            <div class="metric-description">Estimated daily revenue</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Monthly Revenue</div>
+                            <div class="metric-value" id="monthlyRevenue">INR 0 - INR 0</div>
+                            <div class="metric-description">30-day estimated revenue</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Monthly Income</div>
+                            <div class="metric-value" id="monthlyIncome">INR 0 - INR 0</div>
+                            <div class="metric-description">After COGS (gross margin)</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Confidence Score</div>
+                            <div class="metric-value" id="confidenceScore">0%</div>
+                            <div class="metric-description">Analysis reliability (30-90%)</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Resale Potential</div>
+                            <div class="metric-value" id="resalePotential">0/100</div>
+                            <div class="metric-description">Inventory liquidity score</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Time to Liquidate</div>
+                            <div class="metric-value" id="timeToLiquidate">0-0 days</div>
+                            <div class="metric-description">Inventory clearance period</div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Analysis Tabs -->
+                    <div class="tabs">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" data-tab="drivers">Key Drivers</button>
+                            <button class="tab-btn" data-tab="risks">Risk Flags</button>
+                            <button class="tab-btn" data-tab="details">Details</button>
+                        </div>
+
+                        <!-- Key Drivers Tab -->
+                        <div class="tab-content active" id="drivers-tab">
+                            <h3>Key Underwriting Drivers</h3>
+                            <div id="driversContainer">
+                                <!-- Drivers will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Risk Flags Tab -->
+                        <div class="tab-content" id="risks-tab">
+                            <h3>Risk Assessment</h3>
+                            <div id="risksContainer">
+                                <!-- Risks will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Details Tab -->
+                        <div class="tab-content" id="details-tab">
+                            <h3>Detailed Metrics</h3>
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Shelf Density Index:</span>
+                                    <span class="detail-value" id="sdiValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">SKU Diversity Score:</span>
+                                    <span class="detail-value" id="skuValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Store Condition Score:</span>
+                                    <span class="detail-value" id="conditionValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Refill Signal Score:</span>
+                                    <span class="detail-value" id="refillValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Image Quality:</span>
+                                    <span class="detail-value" id="qualityValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Footfall Index:</span>
+                                    <span class="detail-value" id="footfallValue">0%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Location Tier:</span>
+                                    <span class="detail-value" id="locationTierValue">-</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Competition Density:</span>
+                                    <span class="detail-value" id="competitionValue">0 stores</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Catchment Population:</span>
+                                    <span class="detail-value" id="catchmentValue">0</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Image Inconsistency:</span>
+                                    <span class="detail-value" id="inconsistencyValue">None</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Section -->
+                    <div class="export-section">
+                        <button class="btn btn-secondary" id="downloadJsonBtn">Download JSON</button>
+                        <button class="btn btn-secondary" id="downloadReportBtn">Download Report</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-container">
+                    <h2>Analysis Failed</h2>
+                    <p id="errorMessage"></p>
+                    <button class="btn btn-primary" onclick="location.reload()">Try Again</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>KiranaFlow v1.0 | Built for scale</p>
+            <p class="footer-secondary">API Response Time: <span id="responseTime">-</span>ms | Analysis ID: <span id="analysisId">-</span></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

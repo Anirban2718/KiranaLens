@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+      - HOST=0.0.0.0
+      - PORT=8000
+      - CORS_ORIGINS=*
+    volumes:
+      - ./backend:/app/backend
+    command: python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
